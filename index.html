@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPC5004 Lecture Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Fonts and colours match the slides (simple theme + spc5004.scss). */
+  body { font-family: "IBM Plex Sans", sans-serif; max-width: 46rem;
+         margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #000; background: #fff; }
+  h1, h2 { font-weight: 600; color: #000; }
+  h1 { font-size: 1.8rem; margin-bottom: 0.2rem; }
+  p.author { opacity: 0.6; margin-top: 0; }
+  a { color: #00008b; }
+  ::selection { background: rgba(0, 0, 0, 0.99); color: #fff; }
+
+  /* Each part is a table: lecture number, lecture, and the quiz on the
+     lectures beside it. A quiz cell spans the rows of the lectures it
+     covers, marked by a grey bar down its left side. */
+  table.lectures { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  table.lectures td { padding: 0; vertical-align: top; }
+  table.lectures td.n { width: 2.5rem; padding-right: 0.5rem; text-align: right; }
+  table.lectures td.quiz { width: 14rem; padding-left: 0.9rem; white-space: nowrap; vertical-align: middle;
+         background: linear-gradient(#aaa, #aaa) left center / 2px calc(100% - 0.4rem) no-repeat; }
+  ul { padding-left: 3rem; }
+
+  /* Narrow screens: each quiz gets its own line, after the last lecture it
+     covers. The cells become items in a two-column grid, ordered by row
+     number (--r): a quiz moves down past the rows its rowspan covers. */
+  @media (max-width: 36rem) {
+    table.lectures, table.lectures tbody { display: block; }
+    table.lectures tbody { display: grid; grid-template-columns: 3rem 1fr; }
+    table.lectures tr { display: contents; }
+    table.lectures td { display: block; order: calc(var(--r) * 10); }
+    table.lectures td.n { width: auto; }
+    table.lectures td.quiz { grid-column: 2; width: auto; margin: 0.1rem 0 0.4rem;
+           background-size: 2px 100%; order: calc(var(--r) * 10 + 5); }
+    table.lectures td.quiz[rowspan="2"] { order: calc(var(--r) * 10 + 15); }
+    table.lectures td.quiz[rowspan="3"] { order: calc(var(--r) * 10 + 25); }
+    table.lectures tr:nth-child(1) { --r: 1; }
+    table.lectures tr:nth-child(2) { --r: 2; }
+    table.lectures tr:nth-child(3) { --r: 3; }
+    table.lectures tr:nth-child(4) { --r: 4; }
+    table.lectures tr:nth-child(5) { --r: 5; }
+    table.lectures tr:nth-child(6) { --r: 6; }
+    table.lectures tr:nth-child(7) { --r: 7; }
+    table.lectures tr:nth-child(8) { --r: 8; }
+  }
+</style>
+</head>
+<body>
+<h1>SPC5004: Tools and Applications of Generative AI</h1>
+<p class="author">Prof. Anthony E. Phillips</p>
+<h2>Part 1: Transformer architecture</h2>
+<table class="lectures" role="presentation">
+  <tr><td class="n">1.</td><td class="t"><a href="lec01.html">Introduction</a></td>
+      <td class="quiz" rowspan="2"><a href="quiz01-02.html">Questions on lectures 1–2</a></td></tr>
+  <tr><td class="n">2.</td><td class="t"><a href="lec02.html">Tokenisation</a></td></tr>
+  <tr><td class="n">3.</td><td class="t"><a href="lec03.html">Language modelling and attention</a></td>
+      <td class="quiz" rowspan="2"><a href="quiz03-04.html">Questions on lectures 3–4</a></td></tr>
+  <tr><td class="n">4.</td><td class="t"><a href="lec04.html">Attention as dictionary lookup</a></td></tr>
+  <tr><td class="n">5.</td><td class="t"><a href="lec05.html">The whole transformer</a></td>
+      <td class="quiz"><a href="quiz05-06.html">Questions on lectures 5–6</a></td></tr>
+</table>
+<ul>
+  <li><a href="transformer.html">Revision: transformers from the top down</a></li>
+</ul>
+
+<h2>Part 2: Fine-tuning transformers</h2>
+<table class="lectures" role="presentation">
+  <tr><td class="n">6.</td><td class="t"><a href="lec06.html">Fine-tuning for classification</a></td></tr>
+  <tr><td class="n">7.</td><td class="t"><a href="lec07.html">Fine-tuning for text generation</a></td>
+      <td class="quiz" rowspan="2"><a href="quiz07-08.html">Questions on lectures 7–8</a></td></tr>
+  <tr><td class="n">8.</td><td class="t"><a href="lec08.html">Parameter-efficient fine-tuning</a></td></tr>
+  <tr><td class="n">9.</td><td class="t"><a href="lec09.html">Instruction tuning and chat templates</a></td></tr>
+  <tr><td class="n">10.</td><td class="t"><a href="lec10.html">Evaluating language models</a></td></tr>
+</table>
+<ul>
+  <li><a href="finetuning.html">Revision: choices when fine-tuning</a></li>
+</ul>
+
+<h2>Part 3: Autoencoders and latent spaces</h2>
+<table class="lectures" role="presentation">
+  <tr><td class="n">11.</td><td class="t"><a href="lec11.html">Autoencoders</a></td>
+      <td class="quiz" rowspan="2"><a href="quiz11-12.html">Questions on lectures 11–12</a></td></tr>
+  <tr><td class="n">12.</td><td class="t"><a href="lec12.html">Variational autoencoders</a></td></tr>
+  <tr><td class="n">13.</td><td class="t"><a href="lec13.html">Sparse autoencoders</a></td>
+      <td class="quiz" rowspan="2"><a href="quiz13-14.html">Questions on lectures 13–14</a></td></tr>
+  <tr><td class="n">14.</td><td class="t"><a href="lec14.html">CLIP: latent spaces for text and images</a></td></tr>
+</table>
+<ul>
+  <li><a href="latent.html">Revision: latent space</a></li>
+</ul>
+
+<h2>Part 4: Diffuser architecture</h2>
+<table class="lectures" role="presentation">
+  <tr><td class="n">15.</td><td class="t"><a href="lec15.html">Diffusion models</a></td>
+      <td class="quiz" rowspan="2"><a href="quiz15-16.html">Questions on lectures 15–16</a></td></tr>
+  <tr><td class="n">16.</td><td class="t"><a href="lec16.html">Conditional diffusion</a></td></tr>
+  <tr><td class="n">17.</td><td class="t"><a href="lec17.html">Latent diffusion</a></td></tr>
+</table>
+<ul>
+  <li><a href="diffusion.html">Revision: how a diffusion model generates an image</a></li>
+</ul>
+
+<h2>Part 5: Fine-tuning and adapting diffusers</h2>
+<table class="lectures" role="presentation">
+  <tr><td class="n">18.</td><td class="t"><a href="lec18.html">Fine-tuning for image generation</a></td></tr>
+  <tr><td class="n">19.</td><td class="t"><a href="lec19.html">DreamBooth: fine-tuning for a specific subject</a></td></tr>
+  <tr><td class="n">20.</td><td class="t"><a href="lec20.html">Image-to-image generation and inpainting</a></td></tr>
+  <tr><td class="n">21.</td><td class="t">Semantic image editing</td></tr>
+  <tr><td class="n">22.</td><td class="t">Image prompting: style, content and structure</td></tr>
+</table>
+<ul>
+  <li>Revision</li>
+</ul>
+</body>
+</html>
