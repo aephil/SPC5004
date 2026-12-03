@@ -22,6 +22,7 @@ project:
     - lec17.qmd
     - lec18.qmd
     - lec19.qmd
+    - lec20.qmd
     # Past quizzes, named by the lectures they cover.
     - quiz01-02.qmd
     - quiz03-04.qmd
