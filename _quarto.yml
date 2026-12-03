@@ -21,6 +21,14 @@ project:
     - lec16.qmd
     - lec17.qmd
     - lec18.qmd
+    # Past quizzes, named by the lectures they cover.
+    - quiz01-02.qmd
+    - quiz03-04.qmd
+    - quiz05-06.qmd
+    - quiz07-08.qmd
+    - quiz11-12.qmd
+    - quiz13-14.qmd
+    - quiz15-16.qmd
   resources:
     - /index.html
     - /transformer.html

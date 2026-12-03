@@ -1,0 +1,56 @@
+---
+title: "Questions on lectures 15–16"
+code-overflow: wrap
+---
+
+## Question 1
+
+A student's training loop calls the UNet once per training step, but generating one image with DDPM calls it 1,000 times. Why the difference?
+
+A.  With no $x_0$ to jump from, each step starts from the last step's output
+B.  Sampling adds fresh noise at each step, and each addition needs a call
+C.  Training only ever uses $t = 999$, but sampling must visit every step
+D.  Sampling makes full-size images, which the UNet handles in 1,000 pieces
+
+::: {.notes}
+**A.** In training we have the clean image, so the closed form $x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$ makes a noisy image at any $t$ in one jump, and the network only has to predict the noise once. In generation there is no $x_0$: each `scheduler.step` needs the noise prediction at the current $x_t$, so the steps must run one after another. Adding fresh noise is just a random draw and needs no network call, and training picks $t$ at random from all 1,000 steps, not just $t = 999$.
+:::
+
+## Question 2
+
+A team switches from $256 \times 256$ photos to $32 \times 32$ icons, keeping the same linear noise schedule. What should they expect?
+
+A.  No change, since $\sqrt{\bar\alpha_t}$ at each $t$ is the same for any image size
+B.  The icons become unrecognisable sooner, so many steps are wasted on noise
+C.  $\sqrt{\bar\alpha_t}$ falls faster for a small image, so the icons fade sooner
+D.  Each pixel gets more noise, as the same total noise is shared among fewer
+
+::: {.notes}
+**B.** The schedule adds the same noise to every pixel whatever the size, but in a large image each feature covers many pixels, so the eye (and the network) can average the noise away. A $32 \times 32$ icon has much less to average over, so it is gone well before the end, and many steps are spent on what is already pure noise. The fact in A is true, which makes it tempting, but the same numbers do not mean the same visible result. C and D are wrong because $\bar\alpha_t$ and the noise per pixel do not depend on the image size at all.
+:::
+
+## Question 3
+
+A class-conditional `UNet2DModel` is asked for a 7. How does the label reach a ResNet block deep inside the network?
+
+A.  As an extra input channel full of 7s, which only the first layer reads
+B.  As the keys and values of a cross-attention layer at each resolution
+C.  As a sinusoidal encoding of 7, which replaces the timestep's encoding
+D.  As row 7 of a table, added to the time embedding, then a channel bias
+
+::: {.notes}
+**D.** A label is one of a fixed set of classes, so it is embedded like a token: row 7 of a learned $10 \times 128$ table. That vector is simply added to the time embedding, and each ResNet block's own linear layer maps the sum to one number per channel, added as a bias. Cross-attention is how Stable Diffusion brings in a prompt, not a class label. The label is added to the time embedding, not swapped for it, since the network still needs to know $t$.
+:::
+
+## Question 4
+
+A class label reached the UNet as one vector, added to the time embedding. Why does Stable Diffusion give the UNet its prompt through cross-attention instead?
+
+A.  The text tower is frozen, so its vectors cannot be added to anything
+B.  Its 768 numbers per token are too many to add to the time embedding
+C.  Each image position can then pick out the words that concern it
+D.  Cross-attention lets the UNet rewrite the prompt's words as it goes
+
+::: {.notes}
+**C.** A vector added to the time embedding applies to the whole image at once. A prompt is 77 token vectors, and different words matter in different places: "lighthouse" on the cliff, "sunset" in the sky. With queries from image positions and keys and values from the tokens, each position gets its own blend of the words. Being frozen only means the text tower's weights are not trained, a linear layer could easily resize 768 numbers, and cross-attention reads the prompt without changing it.
+:::

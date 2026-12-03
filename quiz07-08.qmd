@@ -1,0 +1,69 @@
+---
+title: "Questions on lectures 7–8"
+code-overflow: wrap
+---
+
+## Question 1
+
+A student copies the training settings from lab 7, but mistypes the learning rate as `5e-2` instead of `5e-4`. Soon after warmup, the training loss shoots up and becomes `nan`. What is the most likely explanation?
+
+A.  Weight decay now pulls every weight all the way to zero on each step
+B.  The model has overfitted, and memorised the training set
+C.  Each step overshoots the minimum by more, so training diverges
+D.  The cosine schedule has already decayed the learning rate to zero
+
+::: {.notes}
+**C.** The learning rate is now 100 times too large. Each step overshoots, landing somewhere with a higher loss and larger gradients, so the next step overshoots further, until the numbers overflow to `nan`. Overfitting makes the training loss *fall*, and the cosine schedule only reaches zero at the end of the run.
+:::
+
+## Question 2
+
+A student fine-tunes a model on a small data set for ten epochs. The training loss falls steadily throughout. The validation loss falls until step 400, then rises steadily until training ends at step 1,000. What would you recommend?
+
+A.  Train for more epochs, since the training loss is still falling
+B.  Keep the model from around step 400, or train on more data
+C.  Raise the learning rate, so that the validation loss falls faster
+D.  Nothing, since this is what healthy loss curves look like
+
+::: {.notes}
+**B.** A rising validation loss while the training loss keeps falling is the classic sign of overfitting: after step 400, the model is memorising the training set rather than learning anything that generalises. Stop early (keep the checkpoint near the validation minimum), or give the model more data to learn from. Training for longer would only make it worse.
+:::
+
+## Question 3
+
+A LoRA adapter with rank $r = 16$ is attached to a weight matrix $W$ of size $2048 \times 2048$. How many trainable parameters does this adapter add?
+
+A.  $2048 \times 16 = 32{,}768$
+B.  $2048 \times 2048 = 4{,}194{,}304$
+C.  $2048 \times 2048 \times 16 = 67{,}108{,}864$
+D.  $2048 \times 16 \times 2 = 65{,}536$
+
+::: {.notes}
+**D.** The update $BA$ is built from two matrices: $B$ is $2048 \times 16$ and $A$ is $16 \times 2048$, so together they hold $2 \times 2048 \times 16$ parameters. That is about 1.6% of the $2048 \times 2048$ entries in $W$ itself, which stays frozen. Option A counts only one of the two matrices.
+:::
+
+## Question 4
+
+A company plans to offer a hundred customers their own versions of a 7B model, each fine-tuned on that customer's documents. Why might LoRA be particularly attractive here?
+
+A.  LoRA always reaches a lower loss than full fine-tuning
+B.  LoRA needs no training data, so customers' documents stay private
+C.  One shared base model, plus a small adapter for each customer
+D.  LoRA adapters make the model generate text much faster
+
+::: {.notes}
+**C.** A hundred fully fine-tuned copies of a 7B model would each need many gigabytes of storage. With LoRA, the frozen base model is stored once, and each customer needs only their own small $A$ and $B$ matrices, which can be swapped in as needed. LoRA still trains on the customer's data, and does not make generation faster.
+:::
+
+## Question 5
+
+A block of weights $[0.1, -0.2, 0.15, 0.3, 8.0]$ is quantised to 4-bit integers in the range $[-7, 7]$, using a single scale factor $\alpha = 7/\max|x|$. What goes wrong, and how could it be fixed?
+
+A.  The 8.0 is clipped, so outliers should be removed before quantising
+B.  The small values all round to zero; give smaller blocks their own scales
+C.  4-bit integers cannot store negative values, so use 8 bits instead
+D.  Nothing, since each value moves by at most half a step
+
+::: {.notes}
+**B.** The outlier sets $\alpha = 7/8 = 0.875$, so one step is about $1.14$. Each of the four small values scales to less than $0.5$ in magnitude, and rounds to $0$: only the $8.0$ survives. The $8.0$ itself is not clipped, since it maps exactly to $7$. Giving each smaller block its own scale stops one outlier from coarsening every weight around it.
+:::

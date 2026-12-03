@@ -1,0 +1,56 @@
+---
+title: "Questions on lectures 13–14"
+code-overflow: wrap
+---
+
+## Question 1
+
+Researchers probing a language model find that coordinate 412 of its residual stream takes large values on French text, on Python code and on football scores. What is the best explanation?
+
+A.  It is faulty, since a healthy model gives each concept its own coordinate
+B.  The three topics share one hidden concept, which this coordinate stores
+C.  Concepts are overlapping directions, so each coordinate is shared by many
+D.  Attention mixes the tokens together, so no coordinate belongs to one token
+
+::: {.notes}
+**C.** A model needs to represent far more concepts than it has dimensions, so it gives each concept a direction rather than an axis, and the directions overlap. This is superposition, and it makes single coordinates polysemantic: responding to several unrelated things is normal, not a fault. There's no reason to think French, code and football share a hidden concept, and attention moving information between tokens has nothing to do with how concepts are spread across coordinates.
+:::
+
+## Question 2
+
+A Neuronpedia dashboard explains a GPT-2 feature as "references to legal contracts", and its top activations all look convincing. Which test would best support the claim that the model *uses* this feature when it writes about law?
+
+A.  Check the activation density, to confirm it fires on under 1% of tokens
+B.  Add its direction to the residual stream, and see if the text turns legal
+C.  Read another hundred of its top activations, to confirm the pattern
+D.  Ask a stronger language model to write a more detailed explanation
+
+::: {.notes}
+**B.** Everything on a dashboard is correlational: it shows when the feature fires, not whether the model's behaviour depends on it. Steering is the causal test: add $s\,w_i$ to the residual stream, and see whether generation shifts the way the explanation predicts. More snippets, a density check or a better explanation all describe the same correlation in more detail.
+:::
+
+## Question 3
+
+A student's CLIP image search returns a best match with cosine similarity 0.26 for the query "a dog on a beach". They conclude that the match is poor, since 0.26 is far from 1. What would you tell them?
+
+A.  They are right: below 0.5, CLIP has not recognised the scene
+B.  Multiplied by 100, it means a 26% chance that the image matches
+C.  The embeddings must not be normalised, as that keeps the values small
+D.  That is typical: compare it with other images' scores, not with 1
+
+::: {.notes}
+**D.** Real CLIP similarities for a good caption are only about 0.2 to 0.3, because images and captions sit in separate regions of the embedding space (the modality gap). The training loss only asks the right caption to beat the wrong ones, so the ranking carries the information, not the absolute value. Multiplying by 100 gives the CLIP score, which is not a probability, and normalising is what makes the dot product a cosine in the first place.
+:::
+
+## Question 4
+
+CLIP's text tower summarises a caption using the final vector at `<|endoftext|>`, rather than at the first token. Why?
+
+A.  With a causal mask, only the last token has seen the whole caption
+B.  The first token is always padding, so its vector carries no information
+C.  `<|endoftext|>` has the longest vector, so it dominates the projection
+D.  The image tower's CLS token comes last, and the two must line up
+
+::: {.notes}
+**A.** The text tower is a transformer much like GPT-2, with a causal mask, so each token sees only those before it. The first token has seen nothing else, and only `<|endoftext|>` has seen the whole caption, so it plays the role that CLS plays in the image tower. The first token is `<|startoftext|>`, not padding, and the two towers are only connected by their projections into the shared space, so nothing needs to line up.
+:::

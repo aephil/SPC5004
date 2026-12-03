@@ -1,0 +1,69 @@
+---
+title: "Questions on lectures 3–4"
+code-overflow: wrap
+---
+
+## Question 1
+
+A student passes a tokenised prompt through a causal language model and finds that `outputs.logits.shape` is `torch.Size([1, 7, 65536])`. Which of the following is correct?
+
+A.  The model has generated 7 new tokens, and given each a rank among 65,536 possibilities
+B.  The model has 65,536 parameters, and has performed a top-$k$ search with $k = 7$
+C.  The model has considered 7 candidate beams, each with up to 65,536 tokens
+D.  The prompt was 7 tokens long, and the model has generated a score for each of 65,536 tokens at each of those positions
+
+::: {.notes}
+**D.** A causal language model produces logits of shape (batch, sequence position, vocabulary size): one next-token distribution for every input position, not just the last.
+:::
+
+## Question 2
+
+A student modifies a decoder-only model so that, during training, every position can attend to every other position in the sequence, including those that come after it. The training loss falls to almost zero very quickly, but when the student then uses the model to generate text, the output is nonsense. What has gone wrong?
+
+A.  The learning rate was too high
+B.  The attention weights no longer sum to one
+C.  During training, the model could see the very token it was supposed to predict, so it learnt to copy it rather than to predict it
+D.  Decoder-only models cannot be trained on sequences longer than a single token
+
+::: {.notes}
+**C.** Causal language models must not see later tokens during training (hence "causal": no peeking at the future). Otherwise the target token is visible in the input, and the model learns to copy it rather than predict it, which is useless at generation time when the future isn't available.
+:::
+
+## Question 3
+
+Consider the word *light* in the two phrases *"a light suitcase"* and *"switch on the light"*. Assuming *light* is a single token, which of the following is true of an encoder-only transformer?
+
+A.  Both occurrences start with the same embedding, but end up with different contextualised embeddings after self-attention
+B.  Both occurrences start with different embeddings, because the tokeniser can tell the two meanings apart
+C.  Both occurrences have the same embedding throughout, because they are the same token
+D.  Both occurrences start with different embeddings, but self-attention makes them the same
+
+::: {.notes}
+**A.** The embedding layer gives every occurrence of the same token the same starting vector. Self-attention then mixes in information from the surrounding words (*suitcase* vs *switch on*), producing different contextualised embeddings.
+:::
+
+## Question 4
+
+A recruitment agency matches employers with job seekers. An employer supplies a job description. Every job seeker's CV begins with a one-line headline summary (such as *"Experienced Python developer"*), followed by full details of their work experience. The agency compares the job description with every headline, and sends the employer the full details from the CVs whose headlines match it best. If we think of this process as attention, which of the following correctly identifies the query, key, and value?
+
+A.  Query: the headline; key: the job description; value: the full details
+B.  Query: the job description; key: the headline; value: the full details
+C.  Query: the full details; key: the headline; value: the job description
+D.  Query: the job description; key: the full details; value: the headline
+
+::: {.notes}
+**B.** The job description is what the employer is looking for (query); the headline is what each CV advertises about itself (key); the full details are what's actually delivered once a match is found (value).
+:::
+
+## Question 5
+
+A bank uses a transformer to recommend whether to approve loan applications, based partly on a written statement from each applicant. To reassure a regulator, the bank proposes to justify each decision by highlighting the words in the statement that received the most attention. What is the main concern with this approach?
+
+A.  Attention weights cannot be extracted from a trained model
+B.  Attention weights are only meaningful for decoder-only models
+C.  High attention in a particular layer and head does not necessarily mean that a word was responsible for the decision
+D.  There is no concern: attention weights directly measure how important each word is to the output
+
+::: {.notes}
+**C.** Attention weights show where information is gathered in one layer and head, but a model has many of each, and high attention doesn't necessarily mean a word caused the decision (Jain and Wallace, "Attention is not Explanation", 2019).
+:::

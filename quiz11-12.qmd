@@ -1,0 +1,69 @@
+---
+title: "Questions on lectures 11–12"
+code-overflow: wrap
+---
+
+## Question 1
+
+A factory has thousands of photos of working parts, but only a few photos of faulty ones. It trains an autoencoder on the working parts alone. How could it use this model to spot faulty parts?
+
+A.  Flag photos that the autoencoder reconstructs poorly
+B.  Flag photos that the autoencoder reconstructs perfectly
+C.  Flag photos whose latent vector $z$ is labelled as faulty
+D.  Flag photos that match a random sample from latent space
+
+::: {.notes}
+**A.** The autoencoder has only learned to compress sound parts. A fault is something it has never seen, so it tends not to survive the bottleneck, and the reconstruction error is high. Good reconstructions suggest a familiar, sound part, and latent vectors carry no labels: the model was trained without any.
+:::
+
+## Question 2
+
+A team builds an autoencoder for $64 \times 64$ colour satellite photos, and gives it a latent vector of 16,000 numbers: more than the 12,288 pixels in each image. The reconstruction loss falls very low. Why should they be wary of this model?
+
+A.  Mean squared error only works when $z$ is smaller than the input
+B.  A very low loss shows that it has memorised the test set
+C.  With no bottleneck, it need not learn anything useful about the images
+D.  The decoder cannot accept a vector longer than the image
+
+::: {.notes}
+**C.** The bottleneck is what forces $z$ to keep only what matters. With more latent numbers than image values, the network can get a low loss just by passing the input straight through, so a low loss says little about what it has learned. Mean squared error compares $x$ with $\hat x$, whatever the size of $z$, and a training loss says nothing about the test set.
+:::
+
+## Question 3
+
+A start-up trains a plain autoencoder on photos of faces, with 32 latent dimensions. Decoding random draws from $\mathcal{N}(0, 1)$ gives nonsense. They retrain it with 512 latent dimensions, and the reconstructions become much sharper. What should they expect from random draws now?
+
+A.  Sharp new faces, since better reconstruction means a better decoder
+B.  Near-identical faces, since extra dimensions average out the noise
+C.  An error, since the decoder only accepts vectors from the encoder
+D.  Mostly nonsense, as nothing made latent space fit those draws
+
+::: {.notes}
+**D.** Extra dimensions help reconstruction, but a plain autoencoder's training never asks its encoded points to look like $\mathcal{N}(0, 1)$. Random draws still land in holes that the decoder was never trained on, and more room just means more holes, as we saw in lab 11. The decoder will accept any $z$ of the right length, so there is no error. Fixing this is the job of the VAE.
+:::
+
+## Question 4
+
+A VAE trained on photos of birds reconstructs them sharply, but random draws from $\mathcal{N}(0, 1)$ often decode to garbage. A plot of its latent space of encoded images shows separate clumps with gaps between them. What is the most likely cause?
+
+A.  The KL term has too little weight compared with reconstruction
+B.  The KL term has too much weight compared with reconstruction
+C.  The latent space has too few dimensions to hold every kind of bird
+D.  Gradients cannot reach the encoder through the sampling step
+
+::: {.notes}
+**A.** Sharp reconstructions with holes in latent space are the symptoms of a plain autoencoder: the KL term is too weak to pull the encoded distributions towards $\mathcal{N}(0, 1)$. Too much KL weight would do the opposite, giving blurry, generic reconstructions. Too few dimensions would blur the reconstructions as well, and an encoder cut off from the reconstruction loss could not produce sharp ones at all.
+:::
+
+## Question 5
+
+An engineer training a VAE on photos of furniture accidentally deletes the KL term from the loss (but keeps the sampling step). What will tend to happen to $\sigma$ during training?
+
+A.  It stays at its initial value, since only the KL term depends on it
+B.  It shrinks towards zero, since noise in $z$ only hurts reconstruction
+C.  It settles at 1, since $\epsilon$ is drawn from $\mathcal{N}(0, 1)$
+D.  It grows without limit, to cover as much latent space as possible
+
+::: {.notes}
+**B.** Only the reconstruction term is left. Since $z = \mu + \sigma \cdot \epsilon$, a larger $\sigma$ means more noise in $z$ and a harder job for the decoder, so training pushes $\sigma$ down. In the limit, this is a plain autoencoder again. The reconstruction term does depend on $\sigma$, through $z$, and it was the KL term that kept $\sigma$ near 1: $\epsilon$ has a fixed spread, which $\sigma$ scales.
+:::

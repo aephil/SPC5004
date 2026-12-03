@@ -1,0 +1,95 @@
+---
+title: "Questions on lectures 1–2"
+code-overflow: wrap
+---
+
+## Question 1 
+
+A student feeds the following input into a transformer model:
+
+```
+In natural language processing, a transformer is a
+```
+
+The output is
+
+```
+linenhowwwariable sharattamorph initial communist quad� Mädchen GS lubric Cu variation� ベ平成 capitalism scores ピlimognifyingnames guides NIH ` Mildليpectats unexplave reflectionamideop lit以外
+```
+
+Which of the following would you recommend, in order to obtain more sensible output from this model?
+
+A.  Increase the value of $k$
+B.  Increase the value of $p$
+C.  Reduce the temperature
+D.  Change the tokeniser
+
+::: {.notes}
+**C.** The output is near-random tokens, typical of sampling at very high temperature. Reducing the temperature sharpens the distribution. Increasing $k$ or $p$ would widen the candidate pool and make things worse; the tokeniser is not at fault, since the output is made of valid tokens.
+:::
+
+## Question 2
+
+You are building a tool to translate legal contracts. The same input should always produce the same translation, and you want the output to be as probable a sequence as possible overall, even if that requires more computation. Which decoding strategy would you recommend?
+
+A.  Greedy search
+B.  Sampling with temperature 1.5
+C.  Beam search
+D.  Top-$p$ sampling with $p = 0.95$
+
+::: {.notes}
+**C.** Beam search is deterministic (ruling out the sampling options) and more likely than greedy search to find a high-probability sequence overall, at roughly $n\times$ the compute for $n$ beams.
+:::
+
+## Question 3
+
+A model is extremely confident about the next token: the top candidate has probability 0.97. How many candidate tokens will be considered at this step with top-$p$ sampling, $p = 0.9$?
+
+A.  1
+B.  50
+C.  90% of the vocabulary
+D.  It depends on the temperature, but not on the model's confidence
+
+::: {.notes}
+**A.** Top-$p$ keeps the smallest set of tokens whose cumulative probability reaches $p$. The top token alone already has 0.97 > 0.9, so the nucleus contains just that one token.
+:::
+
+
+## Question 4
+
+A software company wants to add an "autocomplete" feature to its code editor, suggesting how a programmer's current line of code might continue. Which transformer architecture would you recommend?
+
+A.  Encoder-only
+B.  Decoder-only
+C.  Encoder-decoder
+D.  None: this task requires a diffuser
+
+::: {.notes}
+**B.** Continuing a sequence one token at a time is exactly what decoder-only (autoregressive) models do; code generation is one of their standard uses.
+:::
+
+## Question 5
+
+You have been hired to triage incoming queries received by a company's website. These should be either forwarded to technical support, forwarded to sales and marketing, marked as requiring human attention, or deleted as spam. Which of the following transformer architectures would you recommend?
+
+A.  Encoder-only
+B.  Decoder-only
+C.  Encoder-decoder
+D.  Use a commercial API service and don't worry about the architecture
+
+::: {.notes}
+**A.** This is a classification task, which is what encoder-only models such as BERT and RoBERTa are for (compare the sentiment classifier in the first lab).
+:::
+
+## Question 6
+
+A student passes a tokenised prompt through a causal language model and finds that `outputs.logits.shape` is `torch.Size([1, 7, 65536])`. Which of the following is correct?
+
+A.  The model has generated 7 new tokens, and given each a rank among 65,536 possibilities
+B.  The model has 65,536 parameters, and has performed a top-$k$ search with $k = 7$
+C.  The model has considered 7 candidate beams, each with up to 65,536 tokens
+D.  The prompt was 7 tokens long, and the model has generated a score for each of 65,536 tokens at each of those positions
+
+::: {.notes}
+**D.** A causal language model produces logits of shape (batch, sequence position, vocabulary size): one next-token distribution for every input position, not just the last.
+:::

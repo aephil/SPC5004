@@ -1,0 +1,69 @@
+---
+title: "Questions on lectures 5–6"
+code-overflow: wrap
+---
+
+## Question 1
+
+A student removes the positional encoding from an encoder-only sentiment classifier, which reads the output at the `[CLS]` token. They then classify *"The dog bit the man"* and *"The man bit the dog"*. How will the two outputs compare?
+
+A.  Identical to each other, and identical to the unmodified model's outputs
+B.  Identical to each other, but different from the unmodified model's outputs
+C.  Different from each other, and different from the unmodified model's outputs
+D.  Different from each other, but identical to the unmodified model's outputs
+
+::: {.notes}
+**B.** Without positional encoding, attention treats its input as an unordered set of tokens. The two sentences contain exactly the same tokens, so the `[CLS]` output is identical for both. The unmodified model did add position information, so its outputs were different, both from each other and from the modified model's.
+:::
+
+## Question 2
+
+A student implements self-attention with $d_k = 512$, but forgets to divide the scores by $\sqrt{d_k}$. During training, the model learns very slowly. What is the most likely explanation?
+
+A.  Unscaled weights no longer sum to one, so the outputs grow without limit
+B.  Unscaled scores are too small, so softmax spreads weight almost uniformly
+C.  Unscaled scores are too large, so softmax nearly ignores all but one key
+D.  With $d_k$ larger than $n$, most entries of the score table are zero
+
+::: {.notes}
+**C.** The dot product of a query and key grows roughly like $\sqrt{d_k}$, so with $d_k = 512$ the unscaled scores are large and softmax collapses into a hard lookup. The keys given almost no weight then receive almost no gradient, so the model learns slowly. Softmax weights always sum to one, scaled or not.
+:::
+
+## Question 3
+
+A student wants to use a fine-tuned BERT classifier, which uses learned position embeddings for up to 512 positions, on legal documents several thousand tokens long. What problem will they face?
+
+A.  Positions beyond 512 have no embedding, so documents must be truncated or split
+B.  None, since learned position embeddings can extend to any sequence length
+C.  The tokeniser has no tokens at all for specialist legal vocabulary
+D.  The `[CLS]` token can only summarise the first sentence of each document
+
+::: {.notes}
+**A.** Learned position embeddings are a lookup table with one trained row per position, so they only exist for the lengths seen in training. Sinusoidal encodings, by contrast, can be computed for any position. A subword tokeniser can represent any word, if necessary by splitting it into pieces.
+:::
+
+## Question 4
+
+A bank trains a classifier to flag fraudulent transactions. Only 1% of transactions in its data are fraudulent. The classifier achieves 99% accuracy on the test set. Why should the bank be cautious?
+
+A.  So high an accuracy suggests the test set leaked into the training set
+B.  Always predicting "not fraud" would score 99% too, so check recall
+C.  Accuracy is only meaningful for problems with more than two classes
+D.  Accuracy ignores the model's confidence, so report cross-entropy instead
+
+::: {.notes}
+**B.** With imbalanced classes, accuracy can be misleading. A classifier that never flags anything is 99% accurate here, but catches no fraud at all. Recall on the fraud class, or the confusion matrix, shows how many fraudulent transactions were actually caught.
+:::
+
+## Question 5
+
+A student pads a batch of sentences of different lengths with `[PAD]` tokens, but passes only `input_ids` to the model, not the `attention_mask`. What problem might they see?
+
+A.  A sentence's prediction may depend on the other sentences in its batch
+B.  The model will crash, since `[PAD]` is not in the vocabulary
+C.  The model will run more slowly, but give identical predictions
+D.  None, since the model always ignores `[PAD]` tokens automatically
+
+::: {.notes}
+**A.** Without the attention mask, real tokens attend to the padding as if it were part of the sentence. How much padding a short sentence gets depends on the longest sentence in its batch, so its prediction can change with its batch-mates. `[PAD]` is in the vocabulary, and the model only ignores it when told to by the mask.
+:::
